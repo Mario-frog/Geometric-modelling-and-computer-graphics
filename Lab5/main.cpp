@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) {
         return s;
     };
 
-    // Проекціювання
+  
     auto* gProj = new QGroupBox("Проекціювання");
     auto* lp = new QVBoxLayout(gProj);
     auto* view = new QComboBox;
@@ -44,7 +44,6 @@ int main(int argc, char* argv[]) {
     QObject::connect(view, &QComboBox::currentIndexChanged, canvas, &Canvas::setView);
     col->addWidget(gProj);
 
-    // Параметри фігури
     auto* gFig = new QGroupBox("Параметри фігури");
     auto* gf = new QGridLayout(gFig);
     auto* sR = makeSpin(10, 150, 60);
@@ -61,7 +60,7 @@ int main(int argc, char* argv[]) {
     QObject::connect(sS, &QSpinBox::valueChanged, canvas, [canvas](int v) { canvas->setScale(v); });
     col->addWidget(gFig);
 
-    // Евклідові перетворення
+    
     auto* gTr = new QGroupBox("Евклідові перетворення");
     auto* gt = new QGridLayout(gTr);
     const char* axisNames[3] = {"X", "Y", "Z"};
@@ -93,7 +92,7 @@ int main(int argc, char* argv[]) {
         canvas->resetAll();
     });
 
-    //Анімація
+   
     auto* gAn = new QGroupBox("Анімація");
     auto* ga = new QGridLayout(gAn);
     for (int i = 0; i < 3; ++i) ga->addWidget(new QLabel(axisNames[i]), 0, i + 1, Qt::AlignCenter);

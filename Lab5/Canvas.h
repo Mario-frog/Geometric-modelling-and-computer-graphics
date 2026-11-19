@@ -12,23 +12,22 @@ class Canvas : public QWidget {
 public:
     explicit Canvas(QWidget* parent = nullptr);
 
-    // 0: x=0 (збоку), 1: y=0 (зверху), 2: z=0 (спереду), 3: усі три площини
+
     void setView(int index);
 
-    // параметри гранованого тіла (зірка-призма)
     void setRadius(double r);
     void setHeight(double h);
-    void setInner(double pct);     // глибина зірки: внутрішній радіус у % від зовнішнього
-    void setScale(double pct);     // масштаб у %, застосовується матрицею масштабування
+    void setInner(double pct);     
+    void setScale(double pct);    
 
-    // евклідові перетворення: абсолютний зсув та кути обертання навколо власного центру
+
     void applyTransform(const std::array<double, 3>& pos, const std::array<double, 3>& rotDeg);
     void resetAll();
 
-    // анімація: крок зсуву/обертання за кадр + діапазон зміни висоти
+   
     void setAnimation(const std::array<double, 3>& dPos, const std::array<double, 3>& dRotDeg,
                       double hMin, double hMax);
-    bool toggleAnimation();        // повертає true, якщо анімація запущена
+    bool toggleAnimation();       
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -40,9 +39,9 @@ private:
     Mat4 modelMatrix() const;
     void drawView(QPainter& p, const QRectF& vp, int plane, const QString& title) const;
 
-    // параметри фігури
+    
     double radius_ = 60, height_ = 120, inner_ = 40, scale_ = 100;
-    // положення та орієнтація
+    
     std::array<double, 3> pos_{0, 0, 0}, rot_{0, 0, 0};
     // анімація
     QTimer timer_;

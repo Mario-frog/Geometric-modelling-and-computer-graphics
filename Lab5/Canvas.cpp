@@ -5,18 +5,17 @@
 
 namespace {
 
-constexpr double kRange = 220.0;        // півширина видимої області у вихідних одиницях
-constexpr double kTransLimit = 150.0;   // межа, після якої анімований зсув змінює напрям
+constexpr double kRange = 220.0;       
+constexpr double kTransLimit = 150.0;   
 
-// Ребра гранованого тіла: 10 вершин нижньої зірки (0..9) та верхньої (10..19)
 const std::vector<std::pair<int, int>>& edges() {
     static const std::vector<std::pair<int, int>> e = [] {
         std::vector<std::pair<int, int>> r;
         for (int i = 0; i < 10; ++i) {
             const int j = (i + 1) % 10;
-            r.push_back({i, j});            // нижній контур
-            r.push_back({10 + i, 10 + j});  // верхній контур
-            r.push_back({i, 10 + i});       // вертикальні ребра
+            r.push_back({i, j});            
+            r.push_back({10 + i, 10 + j}); 
+            r.push_back({i, 10 + i});       
         }
         return r;
     }();
@@ -71,7 +70,7 @@ bool Canvas::toggleAnimation() {
         timer_.start(30);
     } else {
         timer_.stop();
-        pos_ = savedPos_;      // після зупинки повертаємось у стан до анімації
+        pos_ = savedPos_;     
         rot_ = savedRot_;
         useAnimH_ = false;
         update();
@@ -95,8 +94,7 @@ void Canvas::tick() {
     update();
 }
 
-// Грановане тіло: п'ятикутна зірка-призма. Локальний центр (0,0,0) - "додаткова точка
-// всередині фігури", навколо якої виконується обертання.
+
 std::vector<Vec4> Canvas::bodyVertices(double H) const {
     std::vector<Vec4> v;
     const double rOut = radius_;
@@ -112,7 +110,6 @@ std::vector<Vec4> Canvas::bodyVertices(double H) const {
     return v;
 }
 
-// Масштабування -> обертання навколо власного центру -> зсув у просторі
 Mat4 Canvas::modelMatrix() const {
     return scaling(scale_ / 100.0)
          * rotX(rot_[0]) * rotY(rot_[1]) * rotZ(rot_[2])
@@ -126,7 +123,6 @@ void Canvas::drawView(QPainter& p, const QRectF& vp, int plane, const QString& t
     p.setBrush(Qt::NoBrush);
     p.drawRect(vp.adjusted(0.5, 0.5, -0.5, -0.5));
 
-    // Матриця проекціювання відповідно до варіанту (метод 1)
     const Mat4 P = (plane == 0) ? orthoX() : (plane == 1) ? orthoY() : orthoZ();
 
     const double k = std::min(vp.width(), vp.height()) / (2.0 * kRange);
@@ -134,13 +130,12 @@ void Canvas::drawView(QPainter& p, const QRectF& vp, int plane, const QString& t
     // Відображення вже спроекційованої точки на екран
     auto toScreen = [&](const Vec4& q) {
         switch (plane) {
-        case 0:  return QPointF(c.x() + q.z * k, c.y() - q.y * k);   // x=0: горизонталь Z, вертикаль Y
-        case 1:  return QPointF(c.x() + q.x * k, c.y() + q.z * k);   // y=0: горизонталь X, вертикаль Z (вниз)
-        default: return QPointF(c.x() + q.x * k, c.y() - q.y * k);   // z=0: горизонталь X, вертикаль Y
+        case 0:  return QPointF(c.x() + q.z * k, c.y() - q.y * k);   
+        case 1:  return QPointF(c.x() + q.x * k, c.y() + q.z * k);   
+        default: return QPointF(c.x() + q.x * k, c.y() - q.y * k);   
         }
     };
 
-    // Осі координат (також множимо на матрицю проекції)
     const double L = kRange * 0.9;
     const Vec4 O = Vec4{0, 0, 0, 1} * P;
     const std::pair<Vec4, QColor> axes[3] = {
@@ -153,7 +148,6 @@ void Canvas::drawView(QPainter& p, const QRectF& vp, int plane, const QString& t
         p.drawLine(toScreen(O), toScreen(a.first));
     }
 
-    // Грановане тіло: вершини * (модельна матриця) * (матриця проекції)
     const Mat4 full = modelMatrix() * P;
     std::vector<QPointF> pts;
     for (const Vec4& v : bodyVertices(currentHeight()))

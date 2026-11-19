@@ -1,5 +1,4 @@
 #pragma once
-// Однорідні координати та матриці перетворень:
 //     [x' y' z' w'] = [x y z w] * M
 #include <cmath>
 
@@ -18,7 +17,7 @@ struct Mat4 {
     }
 };
 
-// Множення вектора точки на матрицю перетворень: v' = v * M
+
 inline Vec4 operator*(const Vec4& v, const Mat4& M) {
     const double in[4] = {v.x, v.y, v.z, v.w};
     double out[4] = {0, 0, 0, 0};
@@ -28,7 +27,7 @@ inline Vec4 operator*(const Vec4& v, const Mat4& M) {
     return {out[0], out[1], out[2], out[3]};
 }
 
-// Композиція перетворень: (v * A) * B == v * (A * B)
+
 inline Mat4 operator*(const Mat4& A, const Mat4& B) {
     Mat4 C;
     for (int i = 0; i < 4; ++i)
@@ -38,7 +37,7 @@ inline Mat4 operator*(const Mat4& A, const Mat4& B) {
     return C;
 }
 
-//Евклідові перетворення та масштабування
+
 inline Mat4 translation(double dx, double dy, double dz) {
     Mat4 r = Mat4::identity();
     r.m[3][0] = dx; r.m[3][1] = dy; r.m[3][2] = dz;
@@ -75,19 +74,17 @@ inline Mat4 rotZ(double deg) {
     return r;
 }
 
-// Метод 1 (варіант 15): ортографічне проекціювання на площини x=0, y=0, z=0 
-// Матриці (5.5), (5.6), (5.7) з методички.
-inline Mat4 orthoX() {          // площина x = 0
+inline Mat4 orthoX() {        
     Mat4 r = Mat4::identity();
     r.m[0][0] = 0.0;
     return r;
 }
-inline Mat4 orthoY() {          // площина y = 0
+inline Mat4 orthoY() {          
     Mat4 r = Mat4::identity();
     r.m[1][1] = 0.0;
     return r;
 }
-inline Mat4 orthoZ() {          // площина z = 0
+inline Mat4 orthoZ() {       
     Mat4 r = Mat4::identity();
     r.m[2][2] = 0.0;
     return r;
